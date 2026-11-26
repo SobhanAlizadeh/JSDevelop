@@ -4,46 +4,49 @@ import { MapPin, Phone, Mail, MessageCircle, Clock, ArrowUpLeft } from "lucide-r
 import { Reveal } from "@/components/ui/Reveal";
 import { siteConfig } from "@/lib/metadata";
 import { SafeEmail, encodedEmail } from "@/components/ui/SafeEmail";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export function ContactSection() {
+export function ContactSection({ contact }: { contact: Dictionary["contact"] }) {
   const contactCards = [
     {
       icon: MapPin,
-      title: "آدرس دفتر",
+      title: contact.addressTitle,
       value: siteConfig.address,
       href: "https://maps.google.com/?q=تهران+شریعتی+میرداماد+2911",
       color: "text-primary",
       bgColor: "bg-primary/10",
-      cta: "مشاهده روی نقشه",
+      cta: contact.addressCta,
     },
     {
       icon: Phone,
-      title: "تماس تلفنی",
+      title: contact.phoneTitle,
       value: siteConfig.phone,
       href: `tel:${siteConfig.phone.replace(/\s/g, "")}`,
       color: "text-secondary",
       bgColor: "bg-secondary/10",
-      cta: "تماس بگیرید",
+      cta: contact.phoneCta,
+      isLtr: true,
     },
     {
       // ایمیل با base64 کدگذاری شده — از برداشت توسط ربات‌های اسپم جلوگیری می‌کند
       // href خالی → کارت به‌جای <a> به <div> تبدیل می‌شود و خود SafeEmail لینک mailto می‌سازد
       icon: Mail,
-      title: "ایمیل",
+      title: contact.emailTitle,
       value: encodedEmail,
       href: "",
       color: "text-accent",
       bgColor: "bg-accent/10",
-      cta: "ارسال ایمیل",
+      cta: contact.emailCta,
+      isEmail: true,
     },
     {
       icon: MessageCircle,
-      title: "واتساپ",
-      value: "پاسخگویی سریع",
+      title: contact.whatsappTitle,
+      value: contact.whatsappValue,
       href: `https://wa.me/${siteConfig.phone.replace(/[^0-9]/g, "")}`,
       color: "text-green-500",
       bgColor: "bg-green-500/10",
-      cta: "شروع گفتگو",
+      cta: contact.whatsappCta,
     },
   ];
 
@@ -56,13 +59,13 @@ export function ContactSection() {
         {/* سرصفحه بخش */}
         <Reveal className="text-center mb-12 md:mb-16">
           <span className="text-primary font-semibold tracking-wider text-xs md:text-sm uppercase">
-            تماس با ما
+            {contact.kicker}
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-4 text-heading">
-            در ارتباط باشید
+            {contact.title}
           </h2>
           <p className="text-muted-custom text-sm md:text-lg max-w-2xl mx-auto px-4">
-            برای مشاوره رایگان و شروع پروژه، از طریق هر یک از راه‌های زیر با ما در تماس باشید.
+            {contact.subtitle}
           </p>
         </Reveal>
 
@@ -70,7 +73,7 @@ export function ContactSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-6xl mx-auto">
           {contactCards.map((card, index) => {
             const IconComponent = card.icon;
-            const isEmailCard = card.title === "ایمیل";
+            const isEmailCard = card.isEmail === true;
             const Wrapper = isEmailCard ? "div" : "a";
             return (
               <Reveal key={card.title} delay={index * 100}>
@@ -105,7 +108,7 @@ export function ContactSection() {
                   ) : (
                     <p
                       className="text-sm text-muted-custom leading-relaxed mb-4 break-all"
-                      dir={card.title === "تماس تلفنی" ? "ltr" : "rtl"}
+                      dir={card.isLtr ? "ltr" : undefined}
                     >
                       {card.value}
                     </p>
@@ -118,14 +121,14 @@ export function ContactSection() {
                       className={`mt-auto inline-flex items-center gap-1 text-xs md:text-sm ${card.color} font-semibold group-hover:gap-2 transition-all`}
                     >
                       {card.cta}
-                      <ArrowUpLeft className="w-4 h-4" />
+                      <ArrowUpLeft className="w-4 h-4 ltr:-rotate-90" />
                     </SafeEmail>
                   ) : (
                     <span
                       className={`mt-auto inline-flex items-center gap-1 text-xs md:text-sm ${card.color} font-semibold group-hover:gap-2 transition-all`}
                     >
                       {card.cta}
-                      <ArrowUpLeft className="w-4 h-4" />
+                      <ArrowUpLeft className="w-4 h-4 ltr:-rotate-90" />
                     </span>
                   )}
                 </Wrapper>
@@ -141,12 +144,12 @@ export function ContactSection() {
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                 <Clock className="w-6 h-6 text-primary" />
               </div>
-              <div className="text-right">
+              <div className="text-start">
                 <h3 className="font-bold text-heading text-base md:text-lg">
-                  ساعات کاری
+                  {contact.hoursTitle}
                 </h3>
                 <p className="text-muted-custom text-sm">
-                  شنبه تا پنجشنبه، ۹ صبح تا ۶ عصر
+                  {contact.hoursText}
                 </p>
               </div>
             </div>
@@ -157,12 +160,12 @@ export function ContactSection() {
               <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0">
                 <MessageCircle className="w-6 h-6 text-secondary" />
               </div>
-              <div className="text-right">
+              <div className="text-start">
                 <h3 className="font-bold text-heading text-base md:text-lg">
-                  پاسخگویی سریع
+                  {contact.responseTitle}
                 </h3>
                 <p className="text-muted-custom text-sm">
-                  کمتر از ۲ ساعت در روزهای کاری
+                  {contact.responseText}
                 </p>
               </div>
             </div>
@@ -172,16 +175,16 @@ export function ContactSection() {
         {/* CTA نهایی */}
         <Reveal delay={200} className="mt-10 text-center">
           <a
-            href={`https://wa.me/${siteConfig.phone.replace(/[^0-9]/g, "")}?text=سلام،%20می‌خواهم%20درباره%20خدمات%20JSDevelop%20مشاوره%20بگیرم.`}
+            href={`https://wa.me/${siteConfig.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(contact.waMessage)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl font-bold text-white hover:shadow-lg hover:shadow-green-500/30 transition-all transform hover:scale-[1.02]"
           >
             <MessageCircle className="w-5 h-5" />
-            مشاوره رایگان در واتساپ
+            {contact.waButton}
           </a>
           <p className="text-muted-custom text-xs md:text-sm mt-4">
-            بدون نیاز به فرم، مستقیم با ما گفتگو کنید
+            {contact.waNote}
           </p>
         </Reveal>
       </div>

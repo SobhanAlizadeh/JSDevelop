@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     // سایت تک‌صفحه‌ای است → کش‌پذیری CSS جدا از HTML اهمیتی ندارد و این کار
     // هم تست «Render Blocking Resources» و هم ~۱۵۰ms از PageSpeed را رفع می‌کند
     inlineCss: true,
+    // ۴۰۴ سراسری — چون root layout داخل [lang] است (الگوی i18n) لازم است
+    globalNotFound: true,
   },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {},

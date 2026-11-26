@@ -1,45 +1,91 @@
-// src/app/games/page.tsx
-// صفحه اختصاصی بازی‌های موبایل JSDevelop — کلمات‌کلیدی:
-// دانلود بازی اندروید، بازی‌های کافه بازار، بازی‌های ایرانی، بازی موبایل فارسی
+// src/app/[lang]/games/page.tsx
+// صفحه اختصاصی بازی‌های موبایل JSDevelop در هر زبان — کلمات‌کلیدی:
+// دانلود بازی اندروید، بازی‌های کافه بازار، بازی‌های JSDevelop
 // همه بازی‌ها با لینک دانلود مستقیم از کافه بازار در همین صفحه.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getIcon } from "@/lib/icons";
 import { siteConfig } from "@/lib/metadata";
 import {
-  games,
+  getGamesWithContent,
   gamePath,
   gamesListSchemaJson,
   bazaarDeveloperUrl,
   bazaarDeveloperLabel,
 } from "@/lib/games";
+import { buildAlternates } from "@/lib/i18n/alternates";
+import { isLocale, localePath, type Locale } from "@/lib/i18n/locales";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { Check, Download, ArrowLeft, ChevronLeft, Gamepad2 } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: {
-    absolute:
-      "دانلود بازی‌های اندروید JSDevelop | بازی‌های فارسی کافه بازار — جی اس دولپ",
-  },
-  description:
-    "بازی‌های موبایل JSDevelop (استودیو جی اس دولپ): ترکیب ۲۰۴۸، دوئل کوییز دو نفره، نووا راکتور فیوژن کیهانی و پژواک — دانلود مستقیم همه بازی‌ها از کافه بازار.",
-  alternates: {
-    canonical: `${siteConfig.url}/games`,
-  },
-  openGraph: {
-    title: "دانلود بازی‌های اندروید JSDevelop از کافه بازار",
-    description:
-      "چهار بازی اندرویدی فارسی از استودیو جی اس دولپ: ترکیب ۲۰۴۸، دوئل، نووا و پژواک — دانلود مستقیم از کافه بازار.",
-    url: `${siteConfig.url}/games`,
-    type: "website",
-  },
-};
+type PageProps = { params: Promise<{ lang: string }> };
 
-export default function GamesPage() {
+/** تایتل و توضیح اختصاصی صفحه بازی‌ها per-locale */
+function gamesPageSeo(locale: Locale): { title: string; description: string } {
+  switch (locale) {
+    case "fa":
+      return {
+        title: "دانلود بازی‌های اندروید JSDevelop | بازی‌های فارسی کافه بازار — جی اس دولپ",
+        description:
+          "بازی‌های موبایل JSDevelop (استودیو جی اس دولپ): ترکیب ۲۰۴۸، دوئل کوییز دو نفره، نووا راکتور فیوژن کیهانی و پژواک — دانلود مستقیم همه بازی‌ها از کافه بازار.",
+      };
+    case "en":
+      return {
+        title: "Download JSDevelop Android Games | Persian Games on Cafe Bazaar — JS Doulp",
+        description:
+          "JSDevelop mobile games (JS Doulp studio): Tarkib 2048, Duel two-player quiz, Nova cosmic fusion reactor and Pezhvak — direct download of all games from Cafe Bazaar.",
+      };
+    case "hy":
+      return {
+        title: "Ներբեռնեք JSDevelop-ի Android խաղերը Cafe Bazaar-ից — JS Doulp",
+        description:
+          "JSDevelop-ի մոբայլ խաղեր (JS Doulp ստուդիա). Tarkib 2048, Duel, Nova և Pezhvak — բոլոր խաղերի ուղիղ ներբեռնում Cafe Bazaar-ից:",
+      };
+    default:
+      return {
+        title: "JSDevelop Android Oyunlarını Cafe Bazaar'dan İndirin — JS Doulp",
+        description:
+          "JSDevelop mobil oyunları (JS Doulp stüdyosu): Tarkib 2048, Duel iki kişilik quiz, Nova kozmik füzyon reaktörü ve Pezhvak — tüm oyunların doğrudan indirmesi Cafe Bazaar'dan.",
+      };
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const locale = lang as Locale;
+  const alternates = buildAlternates(locale, "/games");
+  const seo = gamesPageSeo(locale);
+
+  return {
+    title: { absolute: seo.title },
+    description: seo.description,
+    alternates,
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url: alternates.canonical,
+      type: "website",
+    },
+  };
+}
+
+export default async function GamesPage({ params }: PageProps) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const locale = lang as Locale;
+  const dict = getDictionary(locale);
+  const gp = dict.gamesPage;
+  const allGames = getGamesWithContent(locale);
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: gamesListSchemaJson() }}
+        dangerouslySetInnerHTML={{ __html: gamesListSchemaJson(locale) }}
       />
       <script
         type="application/ld+json"
@@ -48,8 +94,8 @@ export default function GamesPage() {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: siteConfig.url },
-              { "@type": "ListItem", position: 2, name: "بازی‌ها", item: `${siteConfig.url}/games` },
+              { "@type": "ListItem", position: 1, name: gp.breadcrumbHome, item: siteConfig.url },
+              { "@type": "ListItem", position: 2, name: gp.breadcrumbGames, item: `${siteConfig.url}/games` },
             ],
           }),
         }}
@@ -62,11 +108,11 @@ export default function GamesPage() {
             aria-label="مسیر صفحه"
             className="flex items-center gap-1.5 text-xs md:text-sm text-muted-custom mb-8 md:mb-10"
           >
-            <Link href="/" className="hover:text-primary transition-colors">
-              خانه
+            <Link href={localePath(locale, "/")} className="hover:text-primary transition-colors">
+              {gp.breadcrumbHome}
             </Link>
-            <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="text-heading font-semibold">بازی‌ها</span>
+            <ChevronLeft className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+            <span className="text-heading font-semibold">{gp.breadcrumbGames}</span>
           </nav>
 
           {/* ═══════════ هدر صفحه ═══════════ */}
@@ -76,21 +122,17 @@ export default function GamesPage() {
                 <Gamepad2 className="w-7 h-7 text-primary" aria-hidden="true" />
               </span>
               <span className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
-                استودیو بازی‌سازی جی اس دولپ
+                {gp.badge}
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-heading font-bold mb-4 leading-relaxed">
-              دانلود بازی‌های اندروید JSDevelop از کافه بازار
+              {gp.h1}
             </h1>
-            {[
-              "JSDevelop فقط وب‌سایت و سئو نیست؛ استودیو بازی‌سازی ما با نام «جی اس دولپ» بازی‌های اندرویدی فارسی توسعه می‌دهد که همه از کافه بازار قابل دانلود هستند. چهار بازی فعلی استودیو — ترکیب ۲۰۴۸، دوئل، نووا و پژواک — چهار ژانر متفاوت را پوشش می‌دهند: پازل عددی، کوییز دو نفره، پازل فضایی و ماجرای بقا با سونار.",
-              "در این صفحه هر بازی را با توضیح کامل گیم‌پلی، ویژگی‌ها و لینک دانلود مستقیم کافه بازار معرفی می‌کنیم. برای هر بازی هم صفحه جزئیات اختصاصی داریم؛ کافی است روی «جزئیات بازی» بزنید تا سوالات متداول و همه ویژگی‌ها را ببینید. همه بازی‌ها با رابط فارسی و برای گوشی‌های اندروید ساخته شده‌اند.",
-              "اگر به‌دنبال بازی برای لحظه‌های کوتاه فرصت هستید، ترکیب ۲۰۴۸ و نووا انتخاب‌های عالی‌اند؛ اگر رقابت با دوستان را دوست دارید، دوئل کوییز دو نفره را نصب کنید؛ و اگر تجربه‌ای متفاوت و اتمسفریک می‌خواهید، پژواک با گیم‌پلی سونار منتظر شماست.",
-            ].map((paragraph, i) => (
+            {gp.intro.map((paragraph, i) => (
               <p
                 key={i}
-                className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-justify"
+                className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-start"
               >
                 {paragraph}
               </p>
@@ -102,7 +144,7 @@ export default function GamesPage() {
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-bold text-sm md:text-base hover:shadow-lg hover:shadow-primary/30 transition-all"
             >
-              مشاهده همه بازی‌ها در صفحه استودیو کافه بازار
+              {gp.developerCta}
               <Download className="w-4 h-4" aria-hidden="true" />
             </a>
             <p dir="ltr" className="text-center text-xs text-muted-custom mt-3">
@@ -112,7 +154,7 @@ export default function GamesPage() {
 
           {/* ═══════════ کارت بازی‌ها با لینک دانلود ═══════════ */}
           <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 mb-14 md:mb-20">
-            {games.map((game) => {
+            {allGames.map((game) => {
               const IconComponent = getIcon(game.icon);
               return (
                 <article
@@ -137,11 +179,11 @@ export default function GamesPage() {
                         <Download className="w-4 h-4" aria-hidden="true" />
                       </a>
                       <Link
-                        href={gamePath(game)}
+                        href={localePath(locale, gamePath(game))}
                         className="flex-1 md:w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-primary/30 bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-colors whitespace-nowrap"
                       >
-                        جزئیات بازی
-                        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                        {dict.gamesSection.detailsCta}
+                        <ArrowLeft className="w-4 h-4 ltr:rotate-180" aria-hidden="true" />
                       </Link>
                     </div>
 
@@ -177,7 +219,7 @@ export default function GamesPage() {
                       </ul>
                       <p
                         dir="ltr"
-                        className="text-left text-[10px] md:text-xs text-muted-custom mt-4"
+                        className="text-start text-[10px] md:text-xs text-muted-custom mt-4"
                       >
                         {game.domain}
                       </p>
@@ -191,16 +233,12 @@ export default function GamesPage() {
           {/* ═══════════ درباره استودیو ═══════════ */}
           <div className="max-w-3xl mx-auto mb-14 md:mb-20">
             <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-              استودیو بازی‌سازی جی اس دولپ (JSDevelop)
+              {gp.studioTitle}
             </h2>
-            {[
-              "استودیو جی اس دولپ بخش بازی‌سازی آژانس دیجیتال JSDevelop است؛ همان تیمی که سال‌ها وب‌سایت، سئو و محصولات وب ساخته، حالا بازی‌های موبایل فارسی هم توسعه می‌دهد. بازی‌های استودیو در کافه بازار منتشر می‌شوند تا نصب برای کاربران ایرانی ساده و مطمئن باشد.",
-              "رویکرد ما در ساخت بازی ساده است: مکانیک ساده برای شروع، عمق کافی برای ماندگاری و رابط کامل فارسی. به‌جای بازی‌های شلوغ و پرتبلیغ، بازی‌هایی می‌سازیم که با چند دقیقه بازی کردن معنا بدهند و روی هر گوشی اندرویدی روان اجرا شوند.",
-              "فهرست بازی‌های استودیو به‌مرور طولانی‌تر می‌شود؛ بهترین راه برای به‌روز ماندن، بازدید از صفحه استودیو در کافه بازار یا همین صفحه است که همیشه با تازه‌ترین بازی‌ها به‌روزرسانی می‌شود. اگر هم ایده‌ی بازی اختصاصی برای برند یا کسب‌وکار خودتان را دارید، از صفحه تماس با ما در میان بگذارید.",
-            ].map((paragraph, i) => (
+            {gp.studio.map((paragraph, i) => (
               <p
                 key={i}
-                className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-justify"
+                className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-start"
               >
                 {paragraph}
               </p>
@@ -211,12 +249,10 @@ export default function GamesPage() {
           <div className="max-w-5xl mx-auto">
             <div className="glass-panel rounded-3xl p-6 md:p-10 border border-custom text-center">
               <h2 className="text-lg md:text-2xl font-bold text-heading mb-3 leading-relaxed">
-                ایده‌ی بازی دارید؟ آن را با هم بسازیم
+                {gp.ctaTitle}
               </h2>
               <p className="text-xs md:text-base text-muted-custom leading-relaxed mb-6 max-w-2xl mx-auto">
-                از بازی آموزشی برای مدرسه و آموزشگاه تا بازی تبلیغاتی برای برند
-                شما — تیم بازی‌سازی JSDevelop ایده‌ی شما را از طراحی گیم‌پلی تا
-                انتشار در کافه بازار پیش می‌برد.
+                {gp.ctaText}
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a
@@ -225,15 +261,15 @@ export default function GamesPage() {
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-bold text-sm md:text-base hover:shadow-lg hover:shadow-primary/30 transition-all"
                 >
-                  صفحه استودیو در کافه بازار
+                  {gp.developerCta}
                   <Download className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <Link
-                  href="/#contact"
+                  href={localePath(locale, "/#contact")}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-primary/30 bg-primary/10 text-primary font-bold text-sm md:text-base hover:bg-primary/20 transition-colors"
                 >
-                  سفارش ساخت بازی اختصاصی
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  {gp.customCta}
+                  <ArrowLeft className="w-4 h-4 ltr:rotate-180" aria-hidden="true" />
                 </Link>
               </div>
             </div>

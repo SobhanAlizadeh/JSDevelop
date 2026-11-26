@@ -5,10 +5,21 @@
 
 import Link from "next/link";
 import { getIcon } from "@/lib/icons";
-import { gamePath, games, type Game } from "@/lib/games";
+import { gamePath, gamesMeta, type Game } from "@/lib/games";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { localePath, type Locale } from "@/lib/i18n/locales";
 import { Check, Download, ChevronLeft, Sparkles } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export function GameDetailView({ game }: { game: Game }) {
+export function GameDetailView({
+  game,
+  view,
+  locale,
+}: {
+  game: Game;
+  view: Dictionary["gameView"];
+  locale: Locale;
+}) {
   const IconComponent = getIcon(game.icon);
 
   return (
@@ -16,14 +27,14 @@ export function GameDetailView({ game }: { game: Game }) {
       <div className="container mx-auto px-4 sm:px-6">
         {/*Breadcrumb — لینک‌سازی داخلی و مسیر کاربر */}
         <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-xs md:text-sm text-muted-custom mb-8 md:mb-10">
-          <Link href="/" className="hover:text-primary transition-colors">
-            خانه
+          <Link href={localePath(locale, "/")} className="hover:text-primary transition-colors">
+            {view.breadcrumbHome}
           </Link>
-          <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <Link href="/games" className="hover:text-primary transition-colors">
-            بازی‌ها
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+          <Link href={localePath(locale, "/games")} className="hover:text-primary transition-colors">
+            {view.breadcrumbGames}
           </Link>
-          <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
           <span className="text-heading font-semibold">{game.title}</span>
         </nav>
 
@@ -48,7 +59,7 @@ export function GameDetailView({ game }: { game: Game }) {
             «{game.tagline}»
           </p>
           {game.intro.map((paragraph, i) => (
-            <p key={i} className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-justify">
+            <p key={i} className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-start">
               {paragraph}
             </p>
           ))}
@@ -67,7 +78,7 @@ export function GameDetailView({ game }: { game: Game }) {
         {/* ═══════════ ویژگی‌های کامل ═══════════ */}
         <div className="max-w-5xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6 md:mb-8">
-            ویژگی‌های {game.title}
+            {view.featuresLabel} {game.title}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
             {game.featuresDetailed.map((feature) => (
@@ -81,7 +92,7 @@ export function GameDetailView({ game }: { game: Game }) {
                     {feature.title}
                   </h3>
                 </div>
-                <p className="text-xs md:text-sm text-muted-custom leading-relaxed pr-7">
+                <p className="text-xs md:text-sm text-muted-custom leading-relaxed ps-7">
                   {feature.text}
                 </p>
               </div>
@@ -92,7 +103,7 @@ export function GameDetailView({ game }: { game: Game }) {
         {/* ═══════════ مناسب برای چه کسانی ═══════════ */}
         <div className="max-w-5xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-            مناسب برای چه کسانی؟
+            {view.audiencesTitle}
           </h2>
           <div className="flex flex-wrap gap-3">
             {game.audiences.map((audience) => (
@@ -109,7 +120,7 @@ export function GameDetailView({ game }: { game: Game }) {
         {/* ═══════════ سوالات متداول ═══════════ */}
         <div className="max-w-3xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-            سوالات متداول درباره {game.primaryKeyword}
+            {view.faqPrefix} {game.primaryKeyword}
           </h2>
           <div className="space-y-3 md:space-y-4">
             {game.faqs.map((faq, index) => (
@@ -118,7 +129,7 @@ export function GameDetailView({ game }: { game: Game }) {
                 className="group glass-panel rounded-2xl border border-custom overflow-hidden transition-colors hover:border-primary/40 open:border-primary/50"
                 open={index === 0}
               >
-                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 md:p-6 text-right select-none">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 md:p-6 select-none">
                   <h3 className="text-sm md:text-lg font-bold text-heading leading-relaxed">
                     {faq.question}
                   </h3>
@@ -142,10 +153,10 @@ export function GameDetailView({ game }: { game: Game }) {
         {/* ═══════════ سایر بازی‌های استودیو — لینک‌سازی داخلی ═══════════ */}
         <div className="max-w-5xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-            بازی‌های دیگر استودیو ما
+            {view.otherGamesTitle}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <GameLinks slug={game.slug} />
+            <GameLinks slug={game.slug} locale={locale} />
           </div>
         </div>
 
@@ -153,12 +164,10 @@ export function GameDetailView({ game }: { game: Game }) {
         <div className="max-w-5xl mx-auto">
           <div className="glass-panel rounded-3xl p-6 md:p-10 border border-custom text-center">
             <h2 className="text-lg md:text-2xl font-bold text-heading mb-3 leading-relaxed">
-              بازی را دانلود کنید یا بازی خودتان را بسازیم؟
+              {view.finalTitle}
             </h2>
             <p className="text-xs md:text-base text-muted-custom leading-relaxed mb-6 max-w-2xl mx-auto">
-              همین حالا {game.title} را از کافه بازار دانلود کنید؛ اگر هم ایده‌ی
-              بازی اختصاصی برای برند، کسب‌وکار یا پروژه‌ی خودتان دارید، تیم
-              بازی‌سازی JSDevelop در کنار شماست.
+              {view.finalText.replace("{title}", game.title)}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <a
@@ -171,10 +180,10 @@ export function GameDetailView({ game }: { game: Game }) {
                 <Download className="w-4 h-4" aria-hidden="true" />
               </a>
               <Link
-                href="/#contact"
+                href={localePath(locale, "/#contact")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-primary/30 bg-primary/10 text-primary font-bold text-sm md:text-base hover:bg-primary/20 transition-colors"
               >
-                سفارش ساخت بازی اختصاصی
+                {view.customCta}
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -187,17 +196,19 @@ export function GameDetailView({ game }: { game: Game }) {
 
 // لینک‌های بازی‌های دیگر (همه به‌جز بازی جاری) — در grid صفحه
 
-function GameLinks({ slug }: { slug: string }) {
+function GameLinks({ slug, locale }: { slug: string; locale: Locale }) {
+  const dict = getDictionary(locale);
   return (
     <>
-      {games
+      {gamesMeta
         .filter((g) => g.slug !== slug)
         .map((other) => {
           const OtherIcon = getIcon(other.icon);
+          const content = dict.games[other.dictKey];
           return (
             <Link
               key={other.slug}
-              href={gamePath(other)}
+              href={localePath(locale, gamePath(other))}
               className="glass-panel rounded-2xl p-4 md:p-5 border border-custom hover:border-primary/50 transition-colors flex items-center gap-3"
             >
               <span className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -205,10 +216,10 @@ function GameLinks({ slug }: { slug: string }) {
               </span>
               <span className="flex flex-col min-w-0">
                 <span className="text-xs md:text-sm font-bold text-heading truncate">
-                  {other.shortTitle}
+                  {content.shortTitle}
                 </span>
                 <span className="text-[10px] md:text-xs text-muted-custom">
-                  {other.badge}
+                  {content.badge}
                 </span>
               </span>
             </Link>

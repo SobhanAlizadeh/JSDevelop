@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { N8nShowcase } from "./N8nShowcase";
 import type { N8nWorkflow } from "@/lib/n8n-workflows";
+import type { Dictionary } from "@/lib/i18n/types";
 
 interface Project {
   name: string;
@@ -19,6 +20,7 @@ interface ProjectModalProps {
   serviceTitle: string;
   projects: Project[];
   workflows?: N8nWorkflow[];
+  modal: Dictionary["services"]["modal"];
 }
 
 export function ProjectModal({
@@ -27,6 +29,7 @@ export function ProjectModal({
   serviceTitle,
   projects,
   workflows,
+  modal,
 }: ProjectModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -93,10 +96,10 @@ export function ProjectModal({
                   </h2>
                   <p className="text-xs md:text-sm text-muted-custom">
                     {hasWorkflows && hasRealProjects
-                      ? "نمونه‌کارها و گردش‌کارهای اجرایی"
+                      ? modal.subtitleBoth
                       : hasWorkflows
-                      ? "گردش‌کارهای اجرایی"
-                      : "نمونه‌کارهای مرتبط با این خدمت"}
+                      ? modal.subtitleWorkflows
+                      : modal.subtitleProjects}
                   </p>
                 </div>
               </div>
@@ -104,7 +107,7 @@ export function ProjectModal({
               <button
                 onClick={onClose}
                 className="p-2 rounded-full hover:bg-card-custom transition-colors shrink-0"
-                aria-label="بستن"
+                aria-label={modal.close}
               >
                 <X className="w-5 h-5 text-heading" />
               </button>
@@ -121,7 +124,7 @@ export function ProjectModal({
                     <span className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                       <Workflow size={16} className="text-primary" />
                     </span>
-                    نمونه گردش‌کارهای اجرایی
+                    {modal.sampleWorkflows}
                   </h3>
                   <N8nShowcase workflows={workflows!} />
                 </div>
@@ -136,7 +139,7 @@ export function ProjectModal({
                     <span className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
                       <ExternalLink size={16} className="text-secondary" />
                     </span>
-                    پروژه‌های انجام‌شده
+                    {modal.executedProjects}
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                     {projects.map((project, index) => (
@@ -164,7 +167,7 @@ export function ProjectModal({
                             {/* Overlay هنگام hover */}
                             <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                               <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary text-white text-xs font-semibold">
-                                مشاهده پروژه
+                                {modal.viewProject}
                                 <ExternalLink className="w-3 h-3" />
                               </span>
                             </div>
@@ -176,7 +179,7 @@ export function ProjectModal({
                               {project.name}
                             </h4>
                             <span className="inline-flex items-center gap-1 text-xs text-muted-custom mt-2 group-hover:text-primary transition-colors">
-                              مشاهده جزئیات
+                              {modal.viewDetails}
                               <ExternalLink className="w-3 h-3" />
                             </span>
                           </div>
@@ -192,17 +195,15 @@ export function ProjectModal({
                  ═══════════════════════════════════════════ */}
               <div className="pt-6 border-t border-custom text-center">
                 <p className="text-muted-custom text-sm mb-4">
-                  {hasWorkflows
-                    ? "نیاز به اتوماسیون مشابهی دارید؟"
-                    : "پروژه مشابهی مد نظرتان است؟"}
+                  {hasWorkflows ? modal.similarAutomation : modal.similarProject}
                 </p>
                 <Link
                   href="#contact"
                   onClick={onClose}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-bold text-white hover:shadow-lg hover:shadow-primary/30 transition-all"
                 >
-                  درخواست مشاوره رایگان
-                  <ArrowLeft className="w-4 h-4" />
+                  {modal.freeConsultation}
+                  <ArrowLeft className="w-4 h-4 ltr:rotate-180" />
                 </Link>
               </div>
             </div>

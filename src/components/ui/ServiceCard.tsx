@@ -3,29 +3,26 @@
 import { ArrowLeft, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getIcon } from "@/lib/icons";
-
-interface Project {
-  name: string;
-  image: string;
-  link: string;
-}
+import type { Dictionary } from "@/lib/i18n/types";
 
 interface ServiceCardProps {
   icon: string;
   title: string;
   description: string;
   index: number;
-  relatedProjects?: Project[];
+  relatedProjects?: { name: string; image: string; link: string }[];
   onViewProjects?: () => void;
+  ui: { askConsultation: string; viewPortfolio: string };
 }
 
 export function ServiceCard({
   icon,
   title,
   description,
-  index,
+  index: _index,
   relatedProjects,
   onViewProjects,
+  ui,
 }: ServiceCardProps) {
   const IconComponent = getIcon(icon);
 
@@ -47,8 +44,8 @@ export function ServiceCard({
         href="#contact"
         className="inline-flex items-center gap-1 text-xs md:text-sm text-primary font-semibold hover:gap-2 transition-all mb-2"
       >
-        درخواست مشاوره
-        <ArrowLeft className="w-4 h-4" />
+        {ui.askConsultation}
+        <ArrowLeft className="w-4 h-4 ltr:rotate-180" />
       </Link>
 
       {/* دکمه مشاهده نمونه‌کارها */}
@@ -58,7 +55,7 @@ export function ServiceCard({
           className="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs md:text-sm font-semibold transition-all border border-primary/20 hover:border-primary/40"
         >
           <Sparkles className="w-4 h-4" />
-          مشاهده نمونه‌کارها
+          {ui.viewPortfolio}
         </button>
       )}
     </div>

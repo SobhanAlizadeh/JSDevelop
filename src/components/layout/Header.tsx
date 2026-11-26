@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Logo } from "@/components/ui/Logo";
-export function Header() {
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { localePath, type Locale } from "@/lib/i18n/locales";
+import type { Dictionary } from "@/lib/i18n/types";
+
+export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
@@ -39,11 +43,11 @@ export function Header() {
 
   // لینک‌ها با / شروع می‌شوند تا از زیرصفحه‌ها (مثل /products/...) هم به سکشن‌های صفحه اصلی برود
   const navLinks = [
-    { href: "/#services", label: "خدمات" },
-    { href: "/#products", label: "محصولات" },
-    { href: "/games", label: "بازی‌ها" },
-    { href: "/#about", label: "درباره ما" },
-    { href: "/#contact", label: "تماس" },
+    { href: localePath(locale, "/#services"), label: dict.header.navServices },
+    { href: localePath(locale, "/#products"), label: dict.header.navProducts },
+    { href: localePath(locale, "/games"), label: dict.header.navGames },
+    { href: localePath(locale, "/#about"), label: dict.header.navAbout },
+    { href: localePath(locale, "/#contact"), label: dict.header.navContact },
   ];
 
   return (
@@ -67,7 +71,9 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <LanguageSwitcher current={locale} ariaLabel={dict.header.languageAria} />
+
             <button
               onClick={toggleTheme}
               className="p-2 rounded-full hover:bg-card-custom transition-colors"
@@ -85,10 +91,10 @@ export function Header() {
             </button>
 
             <Link
-              href="/#contact"
+              href={localePath(locale, "/#contact")}
               className="hidden md:inline-flex px-5 py-2.5 rounded-full bg-primary text-white font-bold hover:bg-primary/90 transition-all text-sm"
             >
-              شروع پروژه
+              {dict.header.startProject}
             </Link>
 
             <button
@@ -116,7 +122,7 @@ export function Header() {
         />
 
         {/* محتوای منو */}
-        <div className="relative z-10 flex flex-col items-center justify-center flex-1 space-y-8 px-6">
+        <div className="relative z-10 flex flex-col items-center justify-center flex-1 space-y-7 px-6">
           <button
             onClick={closeMenu}
             className="absolute top-6 left-6 p-3 rounded-full bg-card-custom text-heading hover:bg-primary hover:text-white transition-colors"
@@ -126,23 +132,42 @@ export function Header() {
           </button>
 
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               onClick={closeMenu}
               className="text-2xl font-bold text-heading hover:text-primary transition-colors mobile-menu-item"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
 
           <a
-            href="/#contact"
+            href={localePath(locale, "/#contact")}
             onClick={closeMenu}
-            className="mt-4 px-8 py-4 rounded-full bg-gradient-to-r from-primary to-secondary text-white font-bold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all mobile-menu-item"
+            className="mt-2 px-8 py-4 rounded-full bg-gradient-to-r from-primary to-secondary text-white font-bold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all mobile-menu-item"
           >
-            شروع پروژه
+            {dict.header.startProject}
           </a>
+
+          {/* زبان‌ها در منوی موبایل */}
+          <div className="flex items-center gap-3 pt-4 border-t border-custom mobile-menu-item">
+            {(["fa", "en", "hy", "tr"] as const).map((l) => (
+              <Link
+                key={l}
+                href={localePath(l, "/")}
+                onClick={closeMenu}
+                hrefLang={l}
+                className={`px-3 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+                  l === locale
+                    ? "text-primary border-primary/40 bg-primary/10"
+                    : "text-muted-custom border-custom hover:text-primary"
+                }`}
+              >
+                {l === "fa" ? "FA" : l.toUpperCase()}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </>

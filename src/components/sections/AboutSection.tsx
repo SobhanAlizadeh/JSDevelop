@@ -3,8 +3,9 @@
 import { Code, BarChart, Cpu, Users } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { PartnerMarquee } from "@/components/ui/PartnerMarquee";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export function AboutSection() {
+export function AboutSection({ about }: { about: Dictionary["about"] }) {
   return (
     <section
       id="about"
@@ -15,31 +16,28 @@ export function AboutSection() {
         <div className="grid lg:grid-cols-2 gap-10 md:gap-16 items-center">
           <Reveal>
             <span className="text-accent font-semibold tracking-wider text-xs md:text-sm uppercase">
-              درباره ما
+              {about.kicker}
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-6 text-heading">
-              آژانس دیجیتال قابل اعتماد شما در تهران
+              {about.title}
             </h2>
             <p className="text-muted-custom leading-relaxed mb-6 text-base md:text-lg">
-              با بیش از یک دهه تجربه در بازاریابی دیجیتال و توسعه کسب‌وکار، به
-              صدها کسب‌وکار کمک کرده‌ایم به اهداف خود دست یابند.
+              {about.p1}
             </p>
             <p className="text-muted-custom leading-relaxed mb-8 text-base md:text-lg">
-              تیم متخصصان ما خلاقیت را با استراتژی‌های داده‌محور ترکیب می‌کند تا
-              نتایج استثنایی ارائه دهد — از صدر نتایج گوگل تا تجربه‌های سه‌بعدی
-              immersive و اتوماسیون‌های بی‌نقص.
+              {about.p2}
             </p>
 
             {/* کارت تیم */}
-            <div className="glass-panel p-5 md:p-6 rounded-2xl border-r-4 border-r-primary inline-flex items-center gap-4 w-full md:w-auto">
+            <div className="glass-panel p-5 md:p-6 rounded-2xl border-s-4 border-s-primary inline-flex items-center gap-4 w-full md:w-auto">
               <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl shrink-0">
                 👨‍💻
               </div>
               <div>
                 <h3 className="font-bold text-heading text-base md:text-lg">
-                  طیب علیزاده
+                  {about.founderName}
                 </h3>
-                <p className="text-primary text-sm">بنیان‌گذار </p>
+                <p className="text-primary text-sm">{about.founderRole}</p>
               </div>
             </div>
           </Reveal>
@@ -69,7 +67,7 @@ export function AboutSection() {
         {/* ===== Marquee شرکا - تمام عرض ===== */}
         <Reveal delay={150} className="mt-16 md:mt-24">
           <h3 className="text-xs md:text-sm font-semibold text-muted-custom mb-6 uppercase tracking-wider text-center">
-            شرکای معتبر ما
+            {about.partners}
           </h3>
 
           {/* دیگر نیازی به کلاس‌های منفی مارجین نیست */}

@@ -6,9 +6,19 @@
 import Link from "next/link";
 import { getIcon } from "@/lib/icons";
 import { productPath, type Product } from "@/lib/products";
+import { localePath, type Locale } from "@/lib/i18n/locales";
 import { Check, ExternalLink, ChevronLeft } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export function ProductDetailView({ product }: { product: Product }) {
+export function ProductDetailView({
+  product,
+  view,
+  locale,
+}: {
+  product: Product;
+  view: Dictionary["productView"];
+  locale: Locale;
+}) {
   const IconComponent = getIcon(product.icon);
 
   return (
@@ -16,14 +26,14 @@ export function ProductDetailView({ product }: { product: Product }) {
       <div className="container mx-auto px-4 sm:px-6">
         {/*Breadcrumb — لینک‌سازی داخلی و مسیر کاربر */}
         <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-xs md:text-sm text-muted-custom mb-8 md:mb-10">
-          <Link href="/" className="hover:text-primary transition-colors">
-            خانه
+          <Link href={localePath(locale, "/")} className="hover:text-primary transition-colors">
+            {view.breadcrumbHome}
           </Link>
-          <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <Link href="/#products" className="hover:text-primary transition-colors">
-            محصولات
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+          <Link href={localePath(locale, "/#products")} className="hover:text-primary transition-colors">
+            {view.breadcrumbProducts}
           </Link>
-          <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
           <span className="text-heading font-semibold">{product.title}</span>
         </nav>
 
@@ -45,7 +55,7 @@ export function ProductDetailView({ product }: { product: Product }) {
             {product.domain}
           </p>
           {product.intro.map((paragraph, i) => (
-            <p key={i} className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-justify">
+            <p key={i} className="text-sm md:text-base text-muted-custom leading-relaxed mb-4 text-start">
               {paragraph}
             </p>
           ))}
@@ -64,7 +74,7 @@ export function ProductDetailView({ product }: { product: Product }) {
         {/* ═══════════ امکانات کامل ═══════════ */}
         <div className="max-w-5xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6 md:mb-8">
-            امکانات {product.title}
+            {view.featuresLabel} {product.title}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
             {product.featuresDetailed.map((feature) => (
@@ -78,7 +88,7 @@ export function ProductDetailView({ product }: { product: Product }) {
                     {feature.title}
                   </h3>
                 </div>
-                <p className="text-xs md:text-sm text-muted-custom leading-relaxed pr-7">
+                <p className="text-xs md:text-sm text-muted-custom leading-relaxed ps-7">
                   {feature.text}
                 </p>
               </div>
@@ -89,7 +99,7 @@ export function ProductDetailView({ product }: { product: Product }) {
         {/* ═══════════ مناسب برای ═══════════ */}
         <div className="max-w-5xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-            مناسب برای چه کسب‌وکارهایی؟
+            {view.audiencesTitle}
           </h2>
           <div className="flex flex-wrap gap-3">
             {product.audiences.map((audience) => (
@@ -106,7 +116,7 @@ export function ProductDetailView({ product }: { product: Product }) {
         {/* ═══════════ سوالات متداول ═══════════ */}
         <div className="max-w-3xl mx-auto mb-14 md:mb-20">
           <h2 className="text-xl md:text-3xl text-heading font-bold mb-6">
-            سوالات متداول درباره {product.primaryKeyword}
+            {view.faqPrefix} {product.primaryKeyword}
           </h2>
           <div className="space-y-3 md:space-y-4">
             {product.faqs.map((faq, index) => (
@@ -115,7 +125,7 @@ export function ProductDetailView({ product }: { product: Product }) {
                 className="group glass-panel rounded-2xl border border-custom overflow-hidden transition-colors hover:border-primary/40 open:border-primary/50"
                 open={index === 0}
               >
-                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 md:p-6 text-right select-none">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-5 md:p-6 select-none">
                   <h3 className="text-sm md:text-lg font-bold text-heading leading-relaxed">
                     {faq.question}
                   </h3>
@@ -140,12 +150,10 @@ export function ProductDetailView({ product }: { product: Product }) {
         <div className="max-w-5xl mx-auto">
           <div className="glass-panel rounded-3xl p-6 md:p-10 border border-custom text-center">
             <h2 className="text-lg md:text-2xl font-bold text-heading mb-3 leading-relaxed">
-              آماده شروع هستید؟
+              {view.readyTitle}
             </h2>
             <p className="text-xs md:text-base text-muted-custom leading-relaxed mb-6 max-w-2xl mx-auto">
-              همین امروز {product.title} را راه‌اندازی کنید یا اگر به محصولی
-              کاملاً اختصاصی برای کسب‌وکار خودتان فکر می‌کنید، تیم JSDevelop در
-              کنار شماست.
+              {view.readyText.replace("{title}", product.title)}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <a
@@ -158,15 +166,14 @@ export function ProductDetailView({ product }: { product: Product }) {
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
               </a>
               <Link
-                href="/#contact"
+                href={localePath(locale, "/#contact")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-primary/30 bg-primary/10 text-primary font-bold text-sm md:text-base hover:bg-primary/20 transition-colors"
               >
-                درخواست مشاوره رایگان
+                {view.consultationCta}
               </Link>
             </div>
             <p className="text-[10px] md:text-xs text-muted-custom mt-5">
-              پشتیبانی شنبه تا پنجشنبه، ۹ صبح تا ۶ عصر — پاسخ در کمتر از ۲ ساعت
-              کاری
+              {view.supportNote}
             </p>
           </div>
         </div>

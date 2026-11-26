@@ -1,8 +1,8 @@
-// src/app/games/[slug]/opengraph-image.tsx
+// src/app/[lang]/games/[slug]/opengraph-image.tsx
 // تصویر اشتراک‌گذاری اختصاصی هر بازی — هم‌سبک با OG اصلی برند
-// (متن انگلیسی مطابق قالب تصاویر OG محصولات — بدون نیاز به فونت فارسی در satori)
+// (متن انگلیسی مطابق قالب تصاویر OG محصولات — مستقل از زبان صفحه)
 import { ImageResponse } from "next/og";
-import { getGameBySlug } from "@/lib/games";
+import { gamesMeta } from "@/lib/games";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -11,7 +11,7 @@ type ImageProps = { params: Promise<{ slug: string }> };
 
 export default async function OpengraphImage({ params }: ImageProps) {
   const { slug } = await params;
-  const game = getGameBySlug(slug);
+  const game = gamesMeta.find((g) => g.slug === slug);
   const title = game?.ogTitle ?? "JSDevelop Games";
   const subtitle = game?.ogSubtitle ?? "Android Games on Cafe Bazaar";
 
